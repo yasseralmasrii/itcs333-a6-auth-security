@@ -17,9 +17,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim((string)($_POST['username'] ?? ''));
     $password = (string)($_POST['password'] ?? '');
 
-    $user = user_find_by_username($username);
+    // Check src/users.php for exact lookup function and hash column name
+    $user = find_user_by_username($username);
+    $storedHash = $user['password_hash'] ?? $user['password'] ?? '';
 
-    if ($user && isset($user['password_hash']) && password_verify($password, $user['password_hash'])) {
+    if ($user && is_string($storedHash) && password_verify($password, $storedHash)) {
         session_regenerate_id(true);
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['username'] = $user['username'];
@@ -28,22 +30,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     http_response_code(401);
-    $error = 'Invalid credentials.';
+    $error = 'Invalid username or password.';
 }
 ?>
 <!DOCTYPE html>
-<html lang="en">
-    <head><meta charset="utf-8"><title>Login</title></head>
-    <body>
-    <h1>Login</h1>
-    <?php if ($error !== ''): ?>
-        <p><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
-    <?php endif; ?>
-    <form method="post" action="login.php">
-        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
-        <label>Username <input name="username" value="<?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?>" required></label><br>
-        <label>Password <input type="password" name="password" required></label><br>
-        <button type="submit">Login</button>
-    </form>
-    </body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><title>Login</title></head>
+<body>
+  <h1>Login</h1>
+  <?php if ($error !== ''): ?>
+    <p><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
+  <?php endif; ?>
+  <form method="post" action="login.php">
+    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>">
+    <label>Username <input name="username" value="<?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?>" required></label><br>
+    <label>Password <input type="password" name="password" required></label><br>
+    <button type="submit">Login</button>
+  </form>
+</body></html>
