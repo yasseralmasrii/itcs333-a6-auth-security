@@ -21,20 +21,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         http_response_code(400);
         $error = 'Username and password are required.';
     } else {
-        $hash = password_hash($password, PASSWORD_DEFAULT);
-        try {
-            // Check src/users.php for exact function name (e.g., create_user or user_create)
-            $created = create_user($username, $hash);
-            if ($created) {
-                header('Location: login.php', true, 302);
-                exit;
-            }
-            http_response_code(409);
-            $error = 'Username already taken.';
-        } catch (Throwable $e) {
-            http_response_code(409);
-            $error = 'Registration failed.';
+        if (user_create($username, $password)) {
+            header('Location: login.php', true, 302);
+            exit;
         }
+        http_response_code(409);
+        $error = 'Username already taken.';
     }
 }
 ?>

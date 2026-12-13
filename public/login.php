@@ -17,11 +17,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim((string)($_POST['username'] ?? ''));
     $password = (string)($_POST['password'] ?? '');
 
-    // Check src/users.php for exact lookup function and hash column name
-    $user = find_user_by_username($username);
-    $storedHash = $user['password_hash'] ?? $user['password'] ?? '';
+    $user = user_find($username);
 
-    if ($user && is_string($storedHash) && password_verify($password, $storedHash)) {
+    if ($user && password_verify($password, $user['password_hash'])) {
         session_regenerate_id(true);
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['username'] = $user['username'];
